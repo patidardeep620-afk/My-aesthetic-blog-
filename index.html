@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Aesthetic Blog</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #ffeaa7, #fab1a0, #fd79a8, #a29bfe);
+            color: #2d3436;
+            line-height: 1.6;
+        }
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        #hero-title {
+            font-size: 3em;
+            margin: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 3px solid #fd79a8;
+            animation: typing 3s steps(20, end), blink-caret 0.75s step-end infinite;
+        }
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        @keyframes blink-caret {
+            from, to { border-color: transparent; }
+            50% { border-color: #fd79a8; }
+        }
+        nav {
+            margin-top: 20px;
+        }
+        nav input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            width: 250px;
+            font-family: inherit;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .post {
+            background: rgba(255, 255, 255, 0.95);
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .post:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .post h2 {
+            margin-top: 0;
+            color: #fd79a8;
+        }
+        .post-meta {
+            font-size: 0.9em;
+            color: #636e72;
+        }
+        .like-btn {
+            background: #fab1a0;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        .like-btn:hover {
+            background: #e17055;
+        }
+        .comments {
+            margin-top: 20px;
+        }
+        .comment {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 10px;
+        }
+        .comment-form {
+            margin-top: 20px;
+        }
+        .comment-form input, .comment-form textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+        .comment-form button {
+            background: #a29bfe;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .comment-form button:hover {
+            background: #6c5ce7;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 id="hero-title">Welcome to My Aesthetic Blog</h1>
+        <nav>
+            <input type="text" id="search" placeholder="Search posts...">
+        </nav>
+    </header>
+
+    <div class="container" id="postsContainer">
+        <!-- Posts will be dynamically loaded here -->
+    </div>
+
+    <footer>
+        <p>&copy; 2023 My Blog. Built with unthinkable creativity.</p>
+    </footer>
+
+    <script>
+        // Sample blog posts data
+        const posts = [
+            {
+                id: 1,
+                title: "The Art of Unthinkable Ideas",
+                content: "Ever wondered what happens when you combine chaos with creativity? In this post, we explore how to turn the ordinary into the extraordinary...",
+                date: "October 10, 2023",
+                likes: 0,
+                comments: []
+            },
+            {
+                id: 2,
+                title: "Building Websites That Wow",
+                content: "From funny stickers to full blogs, here's how I craft aesthetic web experiences that feel alive and interactive...",
+                date: "October 12, 2023",
+                likes: 0,
+                comments: []
+            },
+            {
+                id: 3,
+                title: "A Day in the Life of a Creator",
+                content: "Behind the scenes: Coffee, code, and a dash of madness. Join me as I share my daily routine...",
+                date: "October 15, 2023",
+                likes: 0,
+                comments: []
+            }
+        ];
+
+        // Load posts from localStorage or use defaults
+        let storedPosts = JSON.parse(localStorage.getItem('blogPosts')) || posts;
+        localStorage.setItem('blogPosts', JSON.stringify(storedPosts));
+
+        // Function to render posts
+        function renderPosts(filteredPosts = storedPosts) {
+            const container = document.getElementById('postsContainer');
+            container.innerHTML = '';
+            filteredPosts.forEach(post => {
+                const postDiv = document.createElement('div');
+                postDiv.className = 'post';
+                postDiv.innerHTML = `
+                    <h2>${post.title}</h2>
+                    <p class="post-meta">${post.date}</p>
+                    <p>${post.content}</p>
+                    <button class="like-btn" data-id="${post.id}">Like (${post.likes})</button>
+                    <div class="comments">
+                        <h3>Comments</h3>
+                        ${post.comments.map(comment => `<div class="comment"><strong>${comment.name}:</strong> ${comment.text}</div>`).join('')}
+                        <form class="comment-form" data-id="${post.id}">
+                            <input type="text" placeholder="Your Name" required>
+                            <textarea placeholder="Your Comment" rows="3" required></textarea>
+                            <button type="submit">Add Comment</button>
+                        </form>
+                    </div>
+                `;
+                container.appendChild(postDiv);
+            });
+        }
+
+        // Initial render
+        renderPosts();
+
+        // Search functionality
+        document.getElementById('search').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = storedPosts.filter(post => post.title.toLowerCase().includes(query));
+            renderPosts(filtered);
+        });
+
+        // Event delegation for likes and comments
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('like-btn')) {
+                const id = parseInt(e.target.dataset.id);
+                const post = storedPosts.find(p => p.id === id);
+                post.likes++;
+                localStorage.setItem('blogPosts', JSON.stringify(storedPosts));
+                renderPosts();
+            }
+        });
+
+        document.addEventListener('submit', (e) => {
+            if (e.target.classList.contains('comment-form')) {
+                e.preventDefault();
+                const id = parseInt(e.target.dataset.id);
+                const post = storedPosts.find(p => p.id === id);
+                const name = e.target.querySelector('input').value;
+                const text = e.target.querySelector('textarea').value;
+                post.comments.push({ name, text });
+                localStorage.setItem('blogPosts', JSON.stringify(storedPosts));
+                renderPosts();
+                e.target.reset();
+            }
+        });
+    </script>
+</body>
+  </html><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Aesthetic Blog</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #ffeaa7, #fab1a0, #fd79a8, #a29bfe);
+            color: #2d3436;
+            line-height: 1.6;
+        }
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        #hero-title {
+            font-size: 3em;
+            margin: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 3px solid #fd79a8;
+            animation: typing 3s steps(20, end), blink-caret 0.75s step-end infinite;
+        }
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        @keyframes blink-caret {
+            from, to { border-color: transparent; }
+            50% { border-color: #fd79a8; }
+        }
+        nav {
+            margin-top: 20px;
+        }
+        nav input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            width: 250px;
+            font-family: inherit;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .post {
+            background: rgba(255, 255, 255, 0.95);
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .post:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .post h2 {
+            margin-top: 0;
+            color: #fd79a8;
+        }
+        .post-meta {
+            font-size: 0.9em;
+            color: #636e72;
+        }
+        .like-btn {
+            background: #fab1a0;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        .like-btn:hover {
+            background: #e17055;
+        }
+        .comments {
+            margin-top: 20px;
+        }
+        .comment {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 10px;
+        }
+        .comment-form {
+            margin-top: 20px;
+        }
+        .comment-form input, .comment-form textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+        .comment-form button {
+            background: #a29bfe;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .comment-form button:hover {
+            background: #6c5ce7;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 id="hero-title">Welcome to My Aesthetic Blog</h1>
+        <nav>
+            <input type="text" id="search" placeholder="Search posts...">
+        </nav>
+    </header>
+
+    <div class="container" id="postsContainer">
+        <!-- Posts will be dynamically loaded here -->
+    </div>
+
+    <footer>
+        <p>&copy; 2023 My Blog. Built with unthinkable creativity.</p>
+    </footer>
+
+    <script>
+        // Sample blog posts data
+        const posts = [
+            {
+                id: 1,
+                title: "The Art of Unthinkable Ideas",
+                content: "Ever wondered what happens when you combine chaos with creativity? In this post, we explore how to turn the ordinary into the extraordinary...",
+                date: "October 10, 2023",
+                likes: 0,
+                comments: []
+            },
+            {
+                id: 2,
+                title: "Building Websites That Wow",
+                content: "From funny stickers to full blogs, here's how I craft aesthetic web experiences that feel alive and interactive...",
+                date: "October 12, 2023",
+                likes: 0,
+                comments: []
+            },
+            {
+                id: 3,
+                title: "A Day in the Life of a Creator",
+                content: "Behind the scenes: Coffee, code, and a dash of madness. Join me as I share my daily routine...",
+                date: "October 15, 2023",
+                likes: 0,
+                comments: []
+            }
+        ];
+
+        // Load posts from localStorage or use defaults
+        let storedPosts = JSON.parse(localStorage.getItem('blogPosts')) || posts;
+        localStorage.setItem('blogPosts', JSON.stringify(storedPosts));
+
+        // Function to render posts
+        function renderPosts(filteredPosts = storedPosts) {
+            const container = document.getElementById('postsContainer');
+            container.innerHTML = '';
+            filteredPosts.forEach(post => {
+                const postDiv = document.createElement('div');
+                postDiv.className = 'post';
+                postDiv.innerHTML = `
+                    <h2>${post.title}</h2>
+                    <p class="post-meta">${post.date}</p>
+                    <p>${post.content}</p>
+                    <button class="like-btn" data-id="${post.id}">Like (${post.likes})</button>
+                    <div class="comments">
+                        <h3>Comments</h3>
+                        ${post.comments.map(comment => `<div class="comment"><strong>${comment.name}:</strong> ${comment.text}</div>`).join('')}
+                        <form class="comment-form" data-id="${post.id}">
+                            <input type="text" placeholder="Your Name" required>
+                            <textarea placeholder="Your Comment" rows="3" required></textarea>
+                            <button type="submit">Add Comment</button>
+                        </form>
+                    </div>
+                `;
+                container.appendChild(postDiv);
+            });
+        }
+
+        // Initial render
+        renderPosts();
+
+        // Search functionality
+        document.getElementById('search').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = storedPosts.filter(post => post.title.toLowerCase().includes(query));
+            renderPosts(filtered);
+        });
+
+        // Event delegation for likes and comments
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('like-btn')) {
+                const id = parseInt(e.target.dataset.id);
+                const post = storedPosts.find(p => p.id === id);
+                post.likes++;
+                localStorage.setItem('blogPosts', JSON.stringify(storedPosts));
+                renderPosts();
+            }
+        });
+
+        document.addEventListener('submit', (e) => {
+            if (e.target.classList.contains('comment-form')) {
+                e.preventDefault();
+                const id = parseInt(e.target.dataset.id);
+                const post = storedPosts.find(p => p.id === id);
+                const name = e.target.querySelector('input').value;
+                const text = e.target.querySelector('textarea').value;
+                post.comments.push({ name, text });
+                localStorage.setItem('blogPosts', JSON.stringify(storedPosts));
+                renderPosts();
+                e.target.reset();
+            }
+        });
+    </script>
+</body>
+</html>
